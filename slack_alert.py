@@ -283,4 +283,11 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     print(f"ZenSOC 시작 · 웹훅 {'있음' if WEBHOOK else '없음(DRY RUN)'} · ML 모델 {sorted(MODELS) or '없음'} ({MODEL_DIR})", flush=True)
     start_metrics()
+    path = args[0] if args else "/var/ossec/logs/alerts/alerts.json"
+    while "--wait" in sys.argv and not os.path.exists(path):     # 매니저가 첫 경보를 쓰기 전에는 파일이 없다
+        parent = os.path.dirname(path)
+        if os.path.isdir(parent) and not os.access(parent, os.R_OK | os.X_OK):
+            # '없음'과 '권한 없음'은 다르다 - 예전에는 권한이 없어도 조용히 영원히 기다렸다 (2026-12-01 실제 Wazuh 연결에서 발견)
+            sys.exit(f"{parent} 를 읽을 권한이 없다 (Wazuh 경보 폴더는 750 wazuh:wazuh - wazuh 그룹으로 실행할 것)")
+        time.sleep(2)
     watch_alerts(args[0] if args else "/var/ossec/logs/alerts/alerts.json", from_start="--from-start" in sys.argv)
