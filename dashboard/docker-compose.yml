@@ -1,0 +1,23 @@
+# ZenSOC 대시보드 - Prometheus 가 봇의 /metrics 를 5초마다 읽고, Grafana 가 보여 준다 (내 PC 에서만: 127.0.0.1).
+#   docker compose -f dashboard/docker-compose.yml up -d     → http://127.0.0.1:3010  (admin / GRAFANA_ADMIN_PASSWORD, 기본 change-me-lab-only)
+# 봇은 호스트에서 METRICS_ADDR=0.0.0.0:9110 으로 띄운다 (Prometheus 컨테이너가 host.docker.internal 로 읽는다).
+# Wazuh 매니저 컨테이너 안에서 돌릴 때는 prometheus.yml 의 대상을 그 컨테이너 주소로 바꾼다.
+name: zensoc-dash
+services:
+  prometheus:
+    image: prom/prometheus@sha256:2659f4c2ebb718e7695cb9b25ffa7d6be64db013daba13e05c875451cf51b0d3   # v2.55.1
+    volumes: [./prometheus.yml:/etc/prometheus/prometheus.yml:ro]
+    ports: ["127.0.0.1:9095:9090"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    mem_limit: 256m
+  grafana:
+    image: grafana/grafana-oss@sha256:147620479985b5780600dea24223c71eb8525e01727cce7fcd4bba8896d66d60   # 11.3.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-me-lab-only}   # 127.0.0.1 에서만 열리는 실습용 (익명 접속 대신 로그인)
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/zensoc.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3010:3000"]
+    depends_on: [prometheus]
+    mem_limit: 256m
