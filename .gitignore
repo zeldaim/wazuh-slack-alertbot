@@ -218,3 +218,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 .omc/
+
+# wazuh_lab 실행 산출물 (로그 · 봇 출력)
+wazuh_lab/logs/
+wazuh_lab/out/
