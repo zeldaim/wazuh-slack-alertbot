@@ -1,0 +1,29 @@
+# 시험 + 재현성 (Phase 6). 액션은 커밋 SHA 로 고정, 토큰은 읽기만, 의존성은 해시 고정 설치.
+#   1) 시험: 표준 라이브러리 채점기 = scikit-learn · 봇 ML 알림 · 쿨다운 · 웹훅 · 대시보드 지표
+#   2) 재현성: 처음부터 다시 학습 · 비교해서 커밋된 entropy_ml/results.md 와 같은지 (숫자를 손으로 고치지 못하게)
+name: tests
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install --require-hashes -r requirements-dev.lock
+      - name: 시험
+        run: python -m pytest tests -q
+      - name: 재현성 - 다시 학습 · 비교한 결과표가 커밋본과 같은가
+        run: |
+          python entropy_ml/train.py
+          python entropy_ml/evaluate.py > /dev/null
+          git diff --exit-code -- entropy_ml/results.md
