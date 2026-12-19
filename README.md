@@ -92,7 +92,7 @@ IP별 행위 패턴을 **IsolationForest**로 학습해 사각지대를 보완�
 
 - **왜:** 전역 엔트로피는 "스트림 전체가 이상하다"만 알고 **누가**인지 모르며, 붐비는 서버에서는 조용한 공격이 정상 다양성에 묻힌다(Phase 5 의 집계 단위 문제).
 - **무엇을:** 같은 엔트로피를 **출발지 IP 별 10분 창**(시도한 계정의 엔트로피 · 룰 엔트로피 · 실패율 · 시도 간격의 규칙성)과 **계정 별 30분 창**(그 계정을 두드린 IP 의 엔트로피)으로 계산해 IsolationForest 에 넣는다(`zen_features.py` - 학습과 실시간이 같은 코드).
-- **배포:** Wazuh 매니저 컨테이너에는 scikit-learn 이 없다 → 학습한 나무를 JSON 으로 내보내고 **표준 라이브러리로 채점**(`zen_iforest.py`). scikit-learn `score_samples` 와 1e-9 안에서 같은지 시험으로 확인.
+- **배포:** Wazuh 매니저 컨테이너에는 scikit-learn 이 없다 → 학습한 트리를 JSON 으로 내보내고 **표준 라이브러리로 채점**(`zen_iforest.py`). scikit-learn `score_samples` 와 1e-9 안에서 같은지 시험으로 확인.
 - **비교 (`entropy_ml/evaluate.py` → [`entropy_ml/results.md`](entropy_ml/results.md), 합성 SSH 경보, 시나리오마다 20개 · 정상만 40시간, 문턱은 정상 검증에서만):**
 
   | 붐비는 점프 서버 (관리자 40명) | hydra | 느린 스프레이 | IP 분산 | 섞기 | 정상 40시간 오탐 |
