@@ -1,6 +1,6 @@
 """IsolationForest 점수를 표준 라이브러리만으로 (Wazuh 매니저 컨테이너에는 scikit-learn 이 없다).
 
-학습은 entropy_ml/train.py 가 scikit-learn 으로 하고, 나무 구조를 JSON 으로 내보낸다. 여기서는 그 JSON 으로
+학습은 entropy_ml/train.py 가 scikit-learn 으로 하고, 트리 구조를 JSON 으로 내보낸다. 여기서는 그 JSON 으로
 scikit-learn 의 score_samples 와 **같은 값**을 계산한다 (tests/test_iforest.py 가 1e-9 안에서 같은지 확인).
 점수가 낮을수록 이상하다 (score_samples 와 같은 방향).
 """
